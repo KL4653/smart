@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SmartBriefs | Doctor Upload</title>
+
+  <!-- SB Admin 2 CSS -->
+  <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
+  <link href="css/sb-admin-2.min.css" rel="stylesheet">
+  <style>
+    /* Hero Section */
+    .hero {
+      background-image: url('img/aii.jpg');
+      background-size: cover;
+      background-position: center;
+      padding: 80px 0;
+      color: white;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 3rem;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      margin-top: 10px;
+    }
+
+    /* Textarea and upload form size */
+    #summaryText {
+      height: 200px;
+    }
+
+    #uploadForm .form-control,
+    #uploadForm .form-control-file {
+      max-width: 500px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Wrapper -->
+  <div id="wrapper">
+
+    <!-- Sidebar -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="home.html">
+        <div class="sidebar-brand-icon"><i class="fas fa-brain"></i></div>
+        <div class="sidebar-brand-text mx-3">SmartBriefs</div>
+      </a>
+      <hr class="sidebar-divider my-0">
+      <li class="nav-item active"><a class="nav-link" href="doctor-upload.html"><i class="fas fa-upload"></i> <span>Upload Lecture</span></a></li>
+      <li class="nav-item"><a class="nav-link" href="doctor-summaries.html"><i class="fas fa-file-alt"></i> <span>Summaries</span></a></li>
+      <li class="nav-item"><a class="nav-link" href="student-summaries.html"><i class="fas fa-users"></i> <span>Students</span></a></li>
+
+      <!-- Admin Link -->
+      <li class="nav-item"><a class="nav-link" href="admin-dashboard.html"><i class="fas fa-user-shield"></i> <span>Admin</span></a></li>
+
+      <hr class="sidebar-divider d-none d-md-block">
+      <li class="nav-item"><a class="nav-link" href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></a></li>
+    </ul>
+
+    <!-- Content Wrapper -->
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content">
+
+        <!-- Hero Section -->
+        <div class="hero">
+          <h1>Welcome, <span id="userEmail"></span>!</h1>
+          <p>Upload lectures and generate AI-powered summaries.</p>
+        </div>
+
+        <!-- Upload Lecture Section -->
+        <div class="container-fluid mt-4">
+          <div class="card shadow mb-4 mx-auto" style="max-width:700px;">
+            <div class="card-body">
+              <h5 class="card-title text-center mb-4">Upload Lecture & Generate Summary</h5>
+              <form id="uploadForm">
+                <div class="form-group">
+                  <label for="lectureTitle">Lecture Title</label>
+                  <input type="text" id="lectureTitle" class="form-control" placeholder="Enter lecture title..." required>
+                </div>
+
+                <div class="form-group">
+                  <label for="fileType">File Type</label>
+                  <select id="fileType" class="form-control">
+                    <option value="pdf">PDF</option>
+                    <option value="pptx">PowerPoint</option>
+                    <option value="audio">Audio</option>
+                    <option value="text">Text</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="fileUpload">Select File</label>
+                  <input type="file" class="form-control-file" id="fileUpload" required>
+                </div>
+
+                <button type="button" id="uploadBtn" class="btn btn-primary btn-block">
+                  <i class="fas fa-upload"></i> Upload & Generate Summary
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Summary Section -->
+          <div class="card shadow mb-4 mx-auto" style="max-width:700px;">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="m-0 font-weight-bold text-primary">Generated Summary</h6>
+            </div>
+            <div class="card-body">
+              <textarea id="summaryText" class="form-control" placeholder="The AI summary will appear here..."></textarea>
+              <div class="mt-3 d-flex justify-content-end gap-2">
+                <button id="editBtn" class="btn btn-warning"><i class="fas fa-edit"></i> Edit</button>
+                <button id="saveBtn" class="btn btn-success"><i class="fas fa-save"></i> Save Summary</button>
+                <button id="shareBtn" class="btn btn-info"><i class="fas fa-share"></i> Share with Students</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer -->
+      <footer class="sticky-footer bg-white">
+        <div class="container my-auto">
+          <div class="copyright text-center my-auto">
+            <span>Copyright © SmartBriefs 2025</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="vendor/jquery/jquery.min.js"></script>
+  <script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="vendor/jquery-easing/jquery.easing.min.js"></script>
+  <script src="js/sb-admin-2.min.js"></script>
+
+  <script>
+ 
+    document.getElementById("userEmail").innerText = localStorage.getItem("email");
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem("loggedIn");
+      localStorage.removeItem("email");
+      window.location.href = "login.html";
+    });
+
+    // توليد الملخص
+    document.getElementById("uploadBtn").addEventListener("click", () => {
+      const file = document.getElementById("fileUpload").files[0];
+      const title = document.getElementById("lectureTitle").value;
+      if (!file || !title) {
+        alert("Please enter lecture title and choose a file!");
+        return;
+      }
+
+      document.getElementById("summaryText").value =
+        "📄 Summary generated successfully for: " + title + "\n\n" +
+        "This is a placeholder summary. Later, this will come from the AI model.";
+    });
+
+    // تحرير الملخص
+    document.getElementById("editBtn").addEventListener("click", () => {
+      document.getElementById("summaryText").removeAttribute("readonly");
+      document.getElementById("summaryText").focus();
+    });
+
+    // حفظ الملخص
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      alert("✅ Summary saved successfully!");
+    });
+
+    // مشاركة الملخص
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      alert("📢 Summary shared with students!");
+    });
+
+    // جعل التلخيص قابل للتعديل فقط عند الضغط على Edit
+    document.getElementById("summaryText").setAttribute("readonly", true);
+  </script>
+</body>
+
+</html>
